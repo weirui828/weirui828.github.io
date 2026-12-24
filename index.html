@@ -109,8 +109,8 @@
     }
     .nebula i[data-s="tab-wandering"] {
       background:
-        radial-gradient(64vw 50vh at 22% 16%, rgba(6, 182, 212, .25), transparent 70%),
-        radial-gradient(52vw 44vh at 82% 30%, rgba(34, 211, 238, .15), transparent 72%);
+        radial-gradient(64vw 50vh at 22% 16%, rgba(245, 158, 11, .22), transparent 70%),
+        radial-gradient(52vw 44vh at 82% 30%, rgba(251, 191, 36, .13), transparent 72%);
     }
     .nebula[data-sector="tab-building"] i[data-s="tab-building"],
     .nebula[data-sector="tab-writing"] i[data-s="tab-writing"],
@@ -309,14 +309,13 @@
     #tab-building { --tc: var(--violet); }
     #tab-writing { --tc: var(--rose); }
     #tab-capturing { --tc: var(--emerald); }
-    #tab-wandering { --tc: var(--cyan); }
+    #tab-wandering { --tc: var(--gold); }
     nav a:hover .star {
       opacity: 1;
       background: var(--tc);
       box-shadow: 0 0 8px var(--tc), 0 0 16px var(--tc);
       transform: scale(1.35);
     }
-    #tab-wandering:hover .star { background: linear-gradient(90deg, var(--cyan), var(--gold)); }
     nav a[aria-selected="true"] .star {
       opacity: 1;
       background: var(--c);
@@ -324,7 +323,6 @@
       transform: scale(1.5);
       animation: twinkle 4.2s ease-in-out infinite;
     }
-    #tab-wandering[aria-selected="true"] .star { background: linear-gradient(90deg, var(--cyan), var(--gold)); }
     @keyframes twinkle {
   0%, 100% { box-shadow: 0 0 10px var(--c), 0 0 26px var(--c); transform: scale(1.5); }
   50% { box-shadow: 0 0 2px var(--c), 0 0 6px var(--c); transform: scale(1.16); opacity: .8; }
@@ -432,9 +430,7 @@
       nav ul::before, nav ul::after { top: 6px; }
       nav .star,
       nav a[aria-selected="true"] .star,
-      #tab-wandering[aria-selected="true"] .star,
-      nav a:hover .star,
-      #tab-wandering:hover .star {
+      nav a:hover .star {
         position: relative;
         width: 13px;
         height: 13px;
@@ -455,8 +451,6 @@
         filter: drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 8px var(--c));
         animation: twinkle-m 2.4s ease-in-out infinite;
       }
-      #tab-wandering[aria-selected="true"] .star,
-      #tab-wandering:hover .star { --sb: linear-gradient(90deg, var(--cyan), var(--gold)); }
       @keyframes twinkle-m { 50% { filter: drop-shadow(0 0 2px var(--c)) drop-shadow(0 0 4px var(--c)); } }
     }
 
@@ -1090,30 +1084,20 @@
       color: var(--muted);
     }
 
-    /* Journey: animated globe of the cities I've lived in */
+    /* Wandering: interactive world map of places visited */
     .globe-wrap {
       position: relative;
       width: 100%;
-      aspect-ratio: 3 / 2;
+      aspect-ratio: 2 / 1;
     }
-    @media (max-width: 600px) {
-      .globe-wrap { aspect-ratio: 1; }
-    }
-    /* The flat map is twice as wide as it is tall */
-    .globe-wrap.map { aspect-ratio: 2 / 1; }
     #wandering .section-head { justify-content: flex-start; }
     #globe {
       width: 100%;
       height: 100%;
       display: block;
-      /* Round viewport: zoomed-in views fade out at the circle instead of showing square edges */
-      -webkit-mask-image: radial-gradient(circle closest-side, #000 90%, transparent 100%);
-      mask-image: radial-gradient(circle closest-side, #000 90%, transparent 100%);
-      cursor: grab;
+      cursor: default;
       touch-action: pan-y;
     }
-    #globe:active { cursor: grabbing; }
-    #globe.flat { -webkit-mask-image: none; mask-image: none; cursor: default; }
     .globe-status {
       position: absolute;
       inset: 0;
@@ -1123,78 +1107,10 @@
       font-size: 0.875rem;
       pointer-events: none;
     }
-    /* Lived · Visited switch: a ball split in two, cyan (lived) on the left, gold (visited) on the right */
-    .view-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      align-self: center;
-    }
-    .view-toggle button {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 0;
-      border: 0;
-      background: none;
-      color: var(--faint);
-      font: inherit;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: color .25s ease;
-    }
-    .view-toggle .half {
-      width: 14px;
-      height: 28px;
-      background: var(--c);
-      opacity: .28;
-      transition: opacity .25s ease, box-shadow .25s ease;
-    }
-    .view-toggle [data-view="lived"] { --c: var(--cyan); }
-    .view-toggle [data-view="visited"] { --c: #fcd34d; }
-    .view-toggle [data-view="lived"] .half { border-radius: 28px 0 0 28px; }
-    .view-toggle [data-view="visited"] .half { border-radius: 0 28px 28px 0; }
-    .view-toggle button:hover { color: var(--muted); }
-    .view-toggle button:hover .half { opacity: .55; }
-    .view-toggle button[aria-pressed="true"] { color: var(--text); }
-    .view-toggle button[aria-pressed="true"] .half {
-      opacity: 1;
-      box-shadow: 0 0 14px var(--c);
-    }
-    .view-toggle button:focus-visible { outline: none; }
-    .view-toggle button:focus-visible .lbl { text-decoration: underline; text-underline-offset: 4px; }
     .journey-sub {
-      margin-left: 14px;
-      padding-left: 16px;
-      border-left: 1px solid var(--line);   /* sets the caption apart from the switch */
-      margin-right: auto;
       color: var(--muted);
       font-size: 0.9375rem;
     }
-    /* Narrow screens: the caption gets its own line below the switch */
-    @media (max-width: 600px) {
-      .journey-sub { flex-basis: 100%; margin: 4px 0 0; padding: 0; border: 0; }
-    }
-    .map-legend {
-      list-style: none;
-      margin-top: 16px;
-      display: flex;
-      justify-content: center;
-      gap: 20px;
-      font-size: 0.8125rem;
-      color: var(--muted);
-    }
-    .map-legend li { display: inline-flex; align-items: center; gap: 8px; }
-    .map-legend i {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--c);
-      box-shadow: 0 0 8px var(--c);
-    }
-    .map-legend i.ring { background: none; border: 1.5px solid var(--c); }
-    .map-legend[hidden], .map-zoom[hidden] { display: none; }
     /* A place's story, opened by clicking a ✦ place on the visited map */
     .place-story {
       position: relative;
@@ -1247,16 +1163,7 @@
       flex-direction: column;
       gap: 6px;
     }
-    /* Replay (globe) sits in the same corner, in the same style, as the zoom buttons (map) */
-    .replay {
-      position: absolute;
-      right: 10px;
-      bottom: 10px;
-      display: grid;
-      place-items: center;
-    }
-    .replay[hidden] { display: none; }
-    .map-zoom button, .replay {
+    .map-zoom button {
       width: 32px;
       height: 32px;
       border: 1px solid var(--line);
@@ -1268,7 +1175,7 @@
       font: 600 16px/1 "Inter", sans-serif;
       cursor: pointer;
     }
-    .map-zoom button:hover, .replay:hover { box-shadow: var(--glow); }
+    .map-zoom button:hover { box-shadow: var(--glow); }
 
     footer {
       padding: 48px 0 28px;
@@ -1937,26 +1844,17 @@
 
     <section id="wandering" role="tabpanel" aria-labelledby="tab-wandering" hidden>
       <div class="section-head">
-        <div class="view-toggle" role="group" aria-label="Map view">
-          <button type="button" data-view="lived" aria-pressed="true"><span class="lbl">Lived</span><span class="half"></span></button>
-          <button type="button" data-view="visited" aria-pressed="false"><span class="half"></span><span class="lbl">Visited</span></button>
-        </div>
-        <p class="journey-sub" id="journey-sub">The places I've called home</p>
+        <p class="journey-sub" id="journey-sub"></p>
       </div>
       <div class="globe-wrap">
-        <canvas id="globe" role="img" aria-label="A globe tracing my moves: Suiping, Zhuhai, Guangzhou, Fairfield, New York City, Stamford, Boston, San Diego, San Francisco, and next, Sydney."></canvas>
-        <div class="globe-status" id="globe-status">Loading the globe…</div>
-        <button class="replay" type="button" id="replay" aria-label="Replay the journey" title="Replay the journey"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
-        <div class="map-zoom" id="map-zoom" hidden>
+        <canvas id="globe" role="img" aria-label="A world map of places I've visited."></canvas>
+        <div class="globe-status" id="globe-status">Loading the map…</div>
+        <div class="map-zoom" id="map-zoom">
           <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
           <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
           <button type="button" data-zoom="reset" aria-label="Reset zoom">⟲</button>
         </div>
       </div>
-      <ul class="map-legend" id="map-legend" hidden>
-        <li><i style="--c: #fcd34d"></i>Visited</li>
-        <li><i style="--c: #22d3ee"></i>Lived</li>
-      </ul>
       <!-- A few places hide a short story: hover shows a ✦ beside the name, a click opens it here -->
       <div class="place-story glass" id="place-story" aria-live="polite" hidden>
         <button class="place-story-x" type="button" aria-label="Close the story">×</button>
@@ -2658,24 +2556,12 @@
       }
     })();
 
-    // ---------- Journey: a globe that flies through every city I've lived in ----------
+    // ---------- Wandering: interactive world map of places I've visited ----------
     const journey = (() => {
-      // Places I've lived, in order. NOW is the current city; the leg after it is the future move.
-      const CITIES = [
-        { name: "Suiping", region: "Henan, China", country: "China", coord: [114.01, 33.15] },
-        { name: "Zhuhai", region: "Guangdong, China", country: "China", coord: [113.58, 22.27] },
-        { name: "Guangzhou", region: "Guangdong, China", country: "China", coord: [113.26, 23.13] },
-        { name: "Fairfield", region: "Iowa, USA", country: "USA", coord: [-91.96, 41.01] },
-        { name: "New York City", region: "New York, USA", country: "USA", coord: [-74.01, 40.71] },
-        { name: "Stamford", region: "Connecticut, USA", country: "USA", coord: [-73.54, 41.05] },
-        { name: "Boston", region: "Massachusetts, USA", country: "USA", coord: [-71.06, 42.36] },
-        { name: "San Diego", region: "California, USA", country: "USA", coord: [-117.16, 32.72] },
-        { name: "San Francisco", region: "California, USA", country: "USA", coord: [-122.42, 37.77] },
-      ];
-      const NOW = 8;
-
       // Places I've visited: [name, region, country, [lon, lat], ski trip?]
       const VISITED = [
+        ["Zhuhai", "Guangdong, China", "China", [113.58, 22.27]],
+        ["Guangzhou", "Guangdong, China", "China", [113.26, 23.13]],
         ["Shenzhen", "China", "China", [114.06, 22.54]],
         ["Hong Kong", "Hong Kong", "Hong Kong", [114.17, 22.32]],
         ["Macau", "Macau", "Macau", [113.55, 22.19]],
@@ -2792,21 +2678,16 @@
         ["Palma de Mallorca", "Spain", "Spain", [2.65, 39.57]],
         ["Athens", "Greece", "Greece", [23.73, 37.98]],
         ["Mykonos", "Greece", "Greece", [25.33, 37.45]],
+        ["New York City", "NY", "USA", [-74.01, 40.71]],
+        ["Boston", "MA", "USA", [-71.06, 42.36]],
+        ["San Diego", "CA", "USA", [-117.16, 32.72]],
+        ["San Francisco", "CA", "USA", [-122.42, 37.77]],
         ["Wollongong", "Australia", "Australia", [150.89, -34.43]],
         ["Sydney", "Australia", "Australia", [151.21, -33.87]],
       ].map(([name, region, country, coord, ski]) => ({ name, region, country, coord, ski: !!ski }));
 
-      // The next move is a place I've already visited, so it stays in VISITED; the globe's journey still ends there
-      CITIES.push(VISITED.find(p => p.name === "Sydney"));
-      const LEGS = CITIES.length - 1;
-
-      // Everything shown on the flat map: visited (gold) and lived (cyan); the next move shows there as visited
-      const PLACES = [
-        ...VISITED.map(p => ({ ...p, kind: "visited" })),
-        ...CITIES.slice(0, NOW + 1).map(c => ({ ...c, kind: "lived" })),
-      ];
-      const been = [...VISITED, ...CITIES.slice(0, NOW + 1)];
-      const STATS = `${been.length} places · ${new Set(been.map(p => p.country)).size} countries & regions`;
+      const PLACES = VISITED;
+      const STATS = `${PLACES.length} places · ${new Set(PLACES.map(p => p.country)).size} countries & regions`;
 
       // Pinned versions with integrity hashes: the browser refuses any file that doesn't match exactly
       const LIBS = [
@@ -2821,11 +2702,10 @@
       const canvas = document.getElementById("globe");
       const ctx = canvas.getContext("2d");
       const status = document.getElementById("globe-status");
-      const legendEl = document.getElementById("map-legend");
       const subEl = document.getElementById("journey-sub");
-      const replayEl = document.getElementById("replay");
-      const viewBtns = [...document.querySelectorAll("[data-view]")];
       const storyEl = document.getElementById("place-story");
+      subEl.textContent = STATS;
+      canvas.setAttribute("aria-label", `A world map of ${STATS}: ${PLACES.map(p => p.name).join(", ")}.`);
 
       // ----- stories: a few places carry a short story from stories.json -----
       function openStory(i) {
@@ -2857,29 +2737,16 @@
             const b = document.createElement("button");
             b.type = "button";
             b.textContent = `Story: ${p.name}`;
-            b.addEventListener("click", () => { setView("visited"); openStory(i); });
+            b.addEventListener("click", () => openStory(i));
             const li = document.createElement("li");
             li.append(b);
             links.append(li);
           });
         })
         .catch(() => {});
-      const LABELS = {
-        lived: canvas.getAttribute("aria-label"),
-        visited: `A world map of ${STATS}: ${VISITED.map(p => p.name).join(", ")}.`,
-      };
 
-      let ready = null, visible = false, raf = 0, last = 0;
-      let morph, projection, path, land, dots = [], W = 0, H = 0, radius = 0;
-      // Camera: rotation [λ, φ] and zoom (1 = whole globe fits)
-      let cam = { rot: [-CITIES[0].coord[0], -CITIES[0].coord[1]], zoom: 3 };
-      let tween = null;                   // { from, to, start, dur }
-      // Story state: which leg is playing and in which phase
-      let leg = 0, phase = "fly", phaseStart = 0, progress = 0;
-      let mode = still ? "done" : "story"; // "story" | "done" | "map"
-      let dragging = null;
-      // Globe ↔ flat map: flat runs 0 (sphere) → 1 (flat map)
-      let view = "lived", flat = 0, flatTween = null;
+      let ready = null, visible = false, raf = 0;
+      let projection, path, land, dots = [], W = 0, H = 0;
       // Visited map: the random spotlight and the place under the pointer
       let spot = null, bag = [], hover = -1, tapTimer = 0;
       // A place whose story is open stays highlighted (index into PLACES, or -1)
@@ -2924,19 +2791,13 @@
           }
         }
 
-        // One projection that blends orthographic (globe) into equirectangular (flat map)
-        morph = d3.geoProjectionMutator(t => (x, y) => {
-          const a = d3.geoOrthographicRaw(x, y), b = d3.geoEquirectangularRaw(x, y);
-          return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
-        });
-        projection = morph(0).clipAngle(90).precision(0.3);
+        projection = d3.geoEquirectangular().rotate(FLAT_ROT).precision(0.3);
         path = d3.geoPath(projection, ctx);
         new ResizeObserver(resize).observe(canvas);
         resize();
         bindPointer();
         status.remove();
-        if (view === "visited") enterMap(performance.now(), true);
-        else restart();
+        kick();
       }
 
       function resize() {
@@ -2947,97 +2808,12 @@
         canvas.width = Math.round(W * dpr);
         canvas.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        radius = Math.min(W, H) * 0.42;
         if (projection) pan = clampPan(mapK, pan);
         kick();
       }
 
-      // ----- camera helpers -----
-      const wrap = a => ((a + 540) % 360) - 180;
       const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
       const lerp = (a, b, t) => a + (b - a) * t;
-
-      function flyTo(rot, zoom, dur, now) {
-        const to = { rot: [cam.rot[0] + wrap(rot[0] - cam.rot[0]), rot[1]], zoom };
-        tween = { from: { rot: [...cam.rot], zoom: cam.zoom }, to, start: now, dur };
-      }
-      function legView(i) {
-        const a = CITIES[i].coord, b = CITIES[i + 1].coord;
-        const mid = d3.geoInterpolate(a, b)(0.5);
-        const d = d3.geoDistance(a, b);
-        const zoom = Math.max(1, Math.min(9, 1.1 / (d + 0.12)));
-        return { rot: [-mid[0], -mid[1]], zoom, d };
-      }
-
-      // ----- story -----
-      function restart() {
-        if (still) { mode = "done"; showDone(performance.now(), 0); return; }
-        mode = "story";
-        leg = 0;
-        startPhase("fly", performance.now());
-        kick();
-      }
-      function startPhase(p, now) {
-        phase = p;
-        phaseStart = now;
-        // A new leg starts from nothing (left at 1, the next leg would flash in full for a frame)
-        if (p === "draw") progress = 0;
-        if (p === "fly") {
-          const v = legView(leg);
-          flyTo(v.rot, v.zoom, 1100, now);
-        }
-      }
-      function showDone(now, dur) {
-        flyTo([-175, -5], 1, dur, now);
-        if (!dur) { cam = { ...tween.to }; tween = null; }
-        kick();
-      }
-
-      // ----- globe ↔ flat map -----
-      function enterMap(now, instant = false) {
-        mode = "map";
-        spot = null;
-        mapK = 1; pan = [0, 0]; mapAnim = null;
-        if (instant || still) {
-          cam = { rot: [...FLAT_ROT], zoom: 1 };
-          tween = null;
-          flat = 1;
-          flatTween = null;
-        } else {
-          // zoom out to the whole globe first, then unroll it
-          flyTo(FLAT_ROT, 1, 700, now);
-          flatTween = { from: flat, to: 1, start: now + 700, dur: 1500, done: null };
-        }
-        kick();
-      }
-      function leaveMap(now) {
-        hover = -1;
-        spot = null;
-        pointers.clear(); press = pinch = null;
-        if (still) { mapK = 1; pan = [0, 0]; flat = 0; flatTween = null; restart(); return; }
-        // zoom back out to the whole world first, then roll the map up
-        const delay = mapK > 1.01 ? 450 : 0;
-        if (delay) zoomAt(W / 2, H / 2, 1, delay);
-        flatTween = { from: flat, to: 0, start: now + delay, dur: 1500, done: restart };
-        kick();
-      }
-      function setView(v) {
-        if (v === view) return;
-        view = v;
-        viewBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
-        const map = v === "visited";
-        if (!map) closeStory();
-        subEl.hidden = map;
-        replayEl.hidden = map;
-        legendEl.hidden = !map;
-        zoomEl.hidden = !map;
-        canvas.setAttribute("aria-label", LABELS[v]);
-        canvas.parentElement.classList.toggle("map", map);
-        if (!projection) return;          // init() picks the view up once loaded
-        if (map) enterMap(performance.now());
-        else leaveMap(performance.now());
-      }
-      viewBtns.forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
 
       // ----- flat-map zoom & pan -----
       // Where the map's centre sits on screen at zoom k (before panning)
@@ -3063,11 +2839,11 @@
       }
       // One finger scrolls the page until the map is zoomed in; then it pans the map
       function updateTouch() {
-        canvas.style.touchAction = view === "visited" && (mapK > 1.01 || (mapAnim && mapAnim.k1 > 1.01)) ? "none" : "pan-y";
+        canvas.style.touchAction = (mapK > 1.01 || (mapAnim && mapAnim.k1 > 1.01)) ? "none" : "pan-y";
       }
       zoomEl.addEventListener("click", e => {
         const b = e.target.closest("button");
-        if (!b || !projection || flat < 1) return;
+        if (!b || !projection) return;
         const k = { in: mapK * 1.8, out: mapK / 1.8, reset: 1 }[b.dataset.zoom];
         zoomAt(W / 2, H / 2, k, 380);
       });
@@ -3075,71 +2851,21 @@
       // Shuffle-bag so every visited place gets a turn before any repeats
       function nextSpot(now) {
         if (!bag.length) {
-          bag = d3.shuffle(d3.range(VISITED.length));
+          bag = d3.shuffle(d3.range(PLACES.length));
           if (spot && bag[bag.length - 1] === spot.i) bag.reverse();
         }
         spot = { i: bag.pop(), start: now };
       }
 
       function step(now) {
-        if (tween) {
-          const t = tween.dur ? Math.min(1, (now - tween.start) / tween.dur) : 1;
-          const k = ease(t);
-          cam = {
-            rot: [0, 1].map(j => tween.from.rot[j] + (tween.to.rot[j] - tween.from.rot[j]) * k),
-            // interpolate zoom in log space so zooming feels even
-            zoom: Math.exp(Math.log(tween.from.zoom) + (Math.log(tween.to.zoom) - Math.log(tween.from.zoom)) * k),
-          };
-          if (t === 1) tween = null;
-        }
-        if (flatTween && now >= flatTween.start) {
-          const t = Math.min(1, (now - flatTween.start) / flatTween.dur);
-          flat = lerp(flatTween.from, flatTween.to, ease(t));
-          if (t === 1) {
-            const done = flatTween.done;
-            flatTween = null;
-            done?.();
-          }
-        }
         if (mapAnim) {
           const t = Math.min(1, (now - mapAnim.start) / mapAnim.dur), k = ease(t);
           mapK = Math.exp(lerp(Math.log(mapAnim.k0), Math.log(mapAnim.k1), k));
           pan = [0, 1].map(j => lerp(mapAnim.p0[j], mapAnim.p1[j], k));
           if (t === 1) { mapAnim = null; updateTouch(); }
         }
-        // The round mask only suits the globe; drop it once the map starts to unroll
-        canvas.classList.toggle("flat", flat > 0);
-
-        if (mode === "map") {
-          // The random spotlight runs only at full-world zoom, when nobody is exploring
-          if (flat === 1 && hover < 0 && pinned < 0 && mapK < 1.05 && !still && (!spot || now - spot.start > SPOT_MS)) nextSpot(now);
-          return;
-        }
-        if (mode !== "story") {
-          // Gentle idle spin once the story is over (not while being dragged)
-          if (mode === "done" && !tween && !dragging && !still) cam.rot[0] += (now - last) * 0.004;
-          return;
-        }
-        const elapsed = now - phaseStart;
-        if (phase === "fly" && !tween) startPhase("draw", now);
-        else if (phase === "draw") {
-          const dur = 700 + 1100 * Math.min(1, legView(leg).d / 1.6);
-          progress = Math.min(1, elapsed / dur);
-          if (progress === 1) {
-            startPhase("arrive", now);
-          }
-        } else if (phase === "arrive" && elapsed > 650) {
-          leg++;
-          if (leg < LEGS) startPhase("fly", now);
-          else { mode = "done"; showDone(now, 1600); }
-        }
-      }
-
-      // ----- drawing -----
-      function arcPoints(i, upTo = 1) {
-        const interp = d3.geoInterpolate(CITIES[i].coord, CITIES[i + 1].coord);
-        const n = Math.max(8, Math.ceil(64 * upTo));
-        return d3.range(n + 1).map(k => interp((k / n) * upTo));
+        // The random spotlight runs only at full-world zoom, when nobody is exploring
+        if (hover < 0 && pinned < 0 && mapK < 1.05 && !still && (!spot || now - spot.start > SPOT_MS)) nextSpot(now);
       }
 
       // Flat-map scale and vertical offset: fit the width, centre on the dotted latitudes (−58° to 80°)
@@ -3147,106 +2873,38 @@
       const FLAT_MID = 11 * Math.PI / 180;
 
       function draw(now) {
-        const s1 = flatScale() * mapK;
-        const s = lerp(radius * cam.zoom, s1, flat);
+        const s = flatScale() * mapK;
         const o = mapOrigin(mapK);
-        morph(flat);
         projection
-          .rotate(cam.rot)
           .scale(s)
-          .translate([lerp(W / 2, o[0] + pan[0], flat), lerp(H / 2, o[1] + pan[1], flat)])
-          .clipAngle(flat > 0.999 ? null : 90 + 89 * flat);
-        const center = [-cam.rot[0], -cam.rot[1]];
-        const reach = flat > 0.999 ? Infinity : (Math.PI / 2) * (1 + flat * 0.99);
+          .translate([o[0] + pan[0], o[1] + pan[1]]);
         ctx.clearRect(0, 0, W, H);
 
-        // Atmosphere glow (fades as the globe flattens) and the dark ocean
+        // Dark ocean
         const [cx, cy] = projection.translate();
-        const r = radius * cam.zoom;
-        if (flat < 1) {
-          const halo = ctx.createRadialGradient(cx, cy, r * 0.9, cx, cy, r * 1.12);
-          halo.addColorStop(0, `rgba(124, 58, 237, ${0.35 * (1 - flat)})`);
-          halo.addColorStop(1, "rgba(124, 58, 237, 0)");
-          ctx.fillStyle = halo;
-          ctx.beginPath(); ctx.arc(cx, cy, r * 1.12, 0, Math.PI * 2); ctx.fill();
-        }
-        const or = lerp(r, s1 * Math.PI, flat);
+        const or = s * Math.PI;
         const ocean = ctx.createRadialGradient(cx - or * 0.35, cy - or * 0.35, or * 0.1, cx, cy, or);
         ocean.addColorStop(0, "#141a3d");
         ocean.addColorStop(1, "#070a1c");
-        // The ocean outline is awkward mid-unroll, so it fades out and back in
-        ctx.globalAlpha = Math.abs(1 - 2 * flat);
         ctx.fillStyle = ocean;
         ctx.beginPath(); path({ type: "Sphere" }); ctx.fill();
-        ctx.strokeStyle = `rgba(167, 139, 250, ${0.25 * (1 - flat)})`;   // outline only on the globe
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.globalAlpha = 1;
 
         // Faint filled land underneath, so close-up views still show the coastline
-        // (stronger when the flat map is zoomed in and the dot grid spreads out)
-        ctx.fillStyle = `rgba(154, 166, 255, ${0.07 + 0.07 * Math.min(1, (mapK - 1) / 3) * flat})`;
+        ctx.fillStyle = `rgba(154, 166, 255, ${0.07 + 0.07 * Math.min(1, (mapK - 1) / 3)})`;
         ctx.beginPath(); path(land); ctx.fill();
 
-        // Land as dots, dimmer towards the limb for depth (even across the flat map)
-        const dotR = lerp(Math.max(0.9, Math.min(2.2, 0.0045 * r)), Math.max(1, W / 620) * Math.min(3, Math.sqrt(mapK)), flat);
+        // Land as dots
+        const dotR = Math.max(1, W / 620) * Math.min(3, Math.sqrt(mapK));
+        ctx.globalAlpha = 0.67;
+        ctx.fillStyle = "#9aa6ff";
         for (const dpt of dots) {
-          const dist = d3.geoDistance(dpt, center);
-          if (dist > reach) continue;
           const [x, y] = projection(dpt);
           if (x < -4 || y < -4 || x > W + 4 || y > H + 4) continue;
-          ctx.globalAlpha = 0.25 + 0.6 * lerp(Math.max(0, Math.cos(dist)), 0.7, flat);
-          ctx.fillStyle = "#9aa6ff";
           ctx.fillRect(x - dotR / 2, y - dotR / 2, dotR, dotR);
         }
         ctx.globalAlpha = 1;
 
-        // Halfway through the unroll, the lived story hands over to the visited map
-        if (flat < 0.5) drawLived(now, center, reach);
-        else drawVisited(now, (flat - 0.5) * 2);
-      }
-
-      function drawLived(now, center, reach) {
-        // Arcs: done legs in full, the current leg growing
-        const legsDone = mode === "story" ? leg + (phase === "arrive" ? 1 : 0) : LEGS;
-        for (let i = 0; i < LEGS; i++) {
-          let upTo = 0;
-          if (i < legsDone) upTo = 1;
-          else if (mode === "story" && i === leg && phase === "draw") upTo = progress;
-          if (!upTo) continue;
-          drawArc(i, upTo);
-        }
-
-        // City markers and labels
-        const reached = mode === "story" ? leg + (phase === "arrive" ? 1 : 0) : LEGS;
-        const placed = [];
-        // The most recently reached city, then "Now" and "Next", label first so they win collisions
-        const first = mode === "story" ? [reached] : [];
-        const order = [...first, NOW, NOW + 1, ...CITIES.keys()].filter((v, k, a) => a.indexOf(v) === k);
-        order.forEach(i => {
-          const c = CITIES[i];
-          if (i > reached) return;
-          if (d3.geoDistance(c.coord, center) > reach - 0.02) return;
-          const [x, y] = projection(c.coord);
-          const isNext = i === NOW + 1, isNow = i === NOW;
-          const color = isNext ? "#fbbf24" : isNow ? "#22d3ee" : "#e8ebff";
-          // pulse on arrival, and forever on "now" / "next"
-          const arriving = mode === "story" && phase === "arrive" && i === leg + 1;
-          if (arriving || ((isNow || isNext) && !still)) {
-            const t = arriving ? (now - phaseStart) / 650 : ((now / 1600) % 1);
-            ctx.strokeStyle = color;
-            ctx.globalAlpha = 1 - t;
-            ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.arc(x, y, 4 + t * 16, 0, Math.PI * 2); ctx.stroke();
-            ctx.globalAlpha = 1;
-          }
-          ctx.fillStyle = color;
-          ctx.shadowColor = color;
-          ctx.shadowBlur = 10;
-          ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
-          ctx.shadowBlur = 0;
-          drawLabel(c.name, x, y, color, placed);
-        });
+        drawVisited(now);
       }
 
       // Label to the right of the dot, else left, above or below; skip it if every spot overlaps another label
@@ -3272,40 +2930,28 @@
         ctx.globalAlpha = 1;
       }
 
-      const COLORS = { visited: "#fcd34d", lived: "#22d3ee", next: "#a78bfa" };
+      const DOT_COLOR = "#fcd34d";
       const placeLabel = p => `${p.name} · ${p.region}${p.ski ? " · ski trip" : ""}${p.story ? "  ✦" : ""}`;
 
-      function drawVisited(now, grow) {
-        // Every place as a small glowing dot; lived ones on top
-        const r0 = Math.max(1.6, W / 380) * grow;
-        for (const kind of ["visited", "lived", "next"]) {
-          for (const p of PLACES) {
-            if (p.kind !== kind) continue;
-            const [x, y] = projection(p.coord);
-            ctx.fillStyle = COLORS[kind];
-            ctx.shadowColor = COLORS[kind];
-            ctx.shadowBlur = 6;
-            ctx.beginPath();
-            if (kind === "next") {
-              ctx.strokeStyle = COLORS.next;
-              ctx.lineWidth = 1.5;
-              ctx.arc(x, y, r0 + 1.5, 0, Math.PI * 2);
-              ctx.stroke();
-            } else {
-              ctx.arc(x, y, kind === "lived" ? r0 + 0.6 : r0, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
+      function drawVisited(now) {
+        const r0 = Math.max(1.6, W / 380);
+        ctx.fillStyle = DOT_COLOR;
+        ctx.shadowColor = DOT_COLOR;
+        ctx.shadowBlur = 6;
+        for (const p of PLACES) {
+          const [x, y] = projection(p.coord);
+          ctx.beginPath();
+          ctx.arc(x, y, r0, 0, Math.PI * 2);
+          ctx.fill();
         }
         ctx.shadowBlur = 0;
-        if (grow < 1) return;
 
         // Hovered place, or the random spotlight
         let p, a = 1, t = 0;
         if (hover >= 0) p = PLACES[hover];
         else if (pinned >= 0) p = PLACES[pinned];
         else if (spot) {
-          p = VISITED[spot.i];
+          p = PLACES[spot.i];
           t = (now - spot.start) / SPOT_MS;
           a = Math.min(1, t / 0.12, (1 - t) / 0.15);   // fade in, hold, fade out
         }
@@ -3326,58 +2972,30 @@
             if (q === p) continue;
             const [x, y] = projection(q.coord);
             if (x < 0 || y < 0 || x > W || y > H) continue;
-            drawLabel(q.name, x, y, COLORS[q.kind], placed, 0.85 * fade);
+            drawLabel(q.name, x, y, DOT_COLOR, placed, 0.85 * fade);
           }
         }
       }
 
       function drawHighlight(p, a, r0, now, placed) {
         const [x, y] = projection(p.coord);
-        const color = COLORS[p.kind || "visited"];
         ctx.globalAlpha = a;
         // pulsing ring + swollen glowing dot
         const pulse = (now / 1100) % 1;
-        ctx.strokeStyle = color;
+        ctx.strokeStyle = DOT_COLOR;
         ctx.lineWidth = 1.5;
         ctx.globalAlpha = a * (1 - pulse);
         ctx.beginPath(); ctx.arc(x, y, 5 + pulse * 18, 0, Math.PI * 2); ctx.stroke();
         ctx.globalAlpha = a;
-        ctx.fillStyle = color;
-        ctx.shadowColor = color;
+        ctx.fillStyle = DOT_COLOR;
+        ctx.shadowColor = DOT_COLOR;
         ctx.shadowBlur = 18;
         ctx.beginPath(); ctx.arc(x, y, r0 + 2.5, 0, Math.PI * 2); ctx.fill();
         ctx.shadowBlur = 0;
-        drawLabel(placeLabel(p), x, y, color, placed, a);
+        drawLabel(placeLabel(p), x, y, DOT_COLOR, placed, a);
       }
 
-      function drawArc(i, upTo) {
-        const future = i >= NOW;
-        const line = { type: "LineString", coordinates: arcPoints(i, upTo) };
-        ctx.save();
-        ctx.beginPath();
-        path(line);
-        ctx.lineCap = "round";
-        if (future) {
-          ctx.setLineDash([6, 6]);
-          ctx.lineDashOffset = still ? 0 : -performance.now() / 60;
-          ctx.strokeStyle = "#fbbf24";
-          ctx.shadowColor = "rgba(251, 191, 36, .8)";
-        } else {
-          const [x0, y0] = projection(CITIES[i].coord);
-          const [x1, y1] = projection(CITIES[i + 1].coord);
-          const g = ctx.createLinearGradient(x0, y0, x1, y1);
-          g.addColorStop(0, "#a78bfa");
-          g.addColorStop(1, "#22d3ee");
-          ctx.strokeStyle = g;
-          ctx.shadowColor = "rgba(167, 139, 250, .9)";
-        }
-        ctx.shadowBlur = 12;
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // ----- pointer: drag to spin the globe; hover/tap a place on the map -----
+      // ----- pointer: hover/tap a place, drag to pan, wheel/pinch to zoom -----
       function nearestPlace(e, within) {
         const rect = canvas.getBoundingClientRect();
         const mx = e.clientX - rect.left, my = e.clientY - rect.top;
@@ -3393,73 +3011,53 @@
         const rect = canvas.getBoundingClientRect();
         return [e.clientX - rect.left, e.clientY - rect.top];
       };
-      const onMap = () => view === "visited" && flat === 1;
 
       function bindPointer() {
         canvas.addEventListener("pointerdown", e => {
-          if (onMap()) {
-            pointers.set(e.pointerId, local(e));
-            canvas.setPointerCapture(e.pointerId);
-            if (pointers.size === 1) {
-              press = { at: local(e), pan: [...pan], moved: false, type: e.pointerType };
-            } else if (pointers.size === 2) {
-              const [p1, p2] = [...pointers.values()];
-              pinch = { d: Math.hypot(p1[0] - p2[0], p1[1] - p2[1]), mid: [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2] };
-              press = null;
-            }
-            return;
-          }
-          if (view === "visited") return;
-          if (e.pointerType === "touch") return;      // let touch scroll the page
-          dragging = { x: e.clientX, y: e.clientY, rot: [...cam.rot] };
-          tween = null;
-          if (mode === "story") { mode = "done"; showDone(performance.now(), 0); cam.rot = [...dragging.rot]; cam.zoom = Math.min(cam.zoom, 2); tween = null; }
+          pointers.set(e.pointerId, local(e));
           canvas.setPointerCapture(e.pointerId);
+          if (pointers.size === 1) {
+            press = { at: local(e), pan: [...pan], moved: false, type: e.pointerType };
+          } else if (pointers.size === 2) {
+            const [p1, p2] = [...pointers.values()];
+            pinch = { d: Math.hypot(p1[0] - p2[0], p1[1] - p2[1]), mid: [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2] };
+            press = null;
+          }
         });
 
         canvas.addEventListener("pointermove", e => {
-          if (onMap()) {
-            const pt = local(e);
-            if (pointers.has(e.pointerId)) pointers.set(e.pointerId, pt);
-            if (pinch && pointers.size >= 2) {
-              // two fingers: zoom around their midpoint and follow it as it moves
-              const [p1, p2] = [...pointers.values()];
-              const d = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]);
-              const mid = [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2];
-              zoomAt(mid[0], mid[1], mapK * d / pinch.d);
-              pan = clampPan(mapK, [pan[0] + mid[0] - pinch.mid[0], pan[1] + mid[1] - pinch.mid[1]]);
-              pinch = { d, mid };
-              hover = -1;
-              return;
-            }
-            if (press) {
-              const dx = pt[0] - press.at[0], dy = pt[1] - press.at[1];
-              if (Math.hypot(dx, dy) > 5) press.moved = true;
-              if (press.moved && mapK > 1.01) {
-                pan = clampPan(mapK, [press.pan[0] + dx, press.pan[1] + dy]);
-                hover = -1;
-                canvas.style.cursor = "grabbing";
-                kick();
-              }
-              return;
-            }
-            if (e.pointerType === "touch") return;
-            // mouse hover: name the place under the cursor
-            const h = nearestPlace(e, 12);
-            if (h !== hover) { hover = h; if (h < 0) spot = null; }
-            canvas.style.cursor = h >= 0 ? "pointer" : mapK > 1.01 ? "grab" : "default";
+          const pt = local(e);
+          if (pointers.has(e.pointerId)) pointers.set(e.pointerId, pt);
+          if (pinch && pointers.size >= 2) {
+            // two fingers: zoom around their midpoint and follow it as it moves
+            const [p1, p2] = [...pointers.values()];
+            const d = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]);
+            const mid = [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2];
+            zoomAt(mid[0], mid[1], mapK * d / pinch.d);
+            pan = clampPan(mapK, [pan[0] + mid[0] - pinch.mid[0], pan[1] + mid[1] - pinch.mid[1]]);
+            pinch = { d, mid };
+            hover = -1;
             return;
           }
-          if (view === "visited") return;
-          canvas.style.cursor = "";
-          if (!dragging) return;
-          const k = 0.25 / cam.zoom;
-          cam.rot = [dragging.rot[0] + (e.clientX - dragging.x) * k, Math.max(-80, Math.min(80, dragging.rot[1] - (e.clientY - dragging.y) * k))];
-          kick();
+          if (press) {
+            const dx = pt[0] - press.at[0], dy = pt[1] - press.at[1];
+            if (Math.hypot(dx, dy) > 5) press.moved = true;
+            if (press.moved && mapK > 1.01) {
+              pan = clampPan(mapK, [press.pan[0] + dx, press.pan[1] + dy]);
+              hover = -1;
+              canvas.style.cursor = "grabbing";
+              kick();
+            }
+            return;
+          }
+          if (e.pointerType === "touch") return;
+          // mouse hover: name the place under the cursor
+          const h = nearestPlace(e, 12);
+          if (h !== hover) { hover = h; if (h < 0) spot = null; }
+          canvas.style.cursor = h >= 0 ? "pointer" : mapK > 1.01 ? "grab" : "default";
         });
 
         const release = e => {
-          dragging = null;
           if (!pointers.has(e.pointerId)) return;
           const tap = press && !press.moved && pointers.size === 1 && e.type === "pointerup";
           pointers.delete(e.pointerId);
@@ -3490,13 +3088,12 @@
         canvas.addEventListener("pointerup", release);
         canvas.addEventListener("pointercancel", release);
         canvas.addEventListener("pointerleave", e => {
-          if (view === "visited" && e.pointerType !== "touch" && hover >= 0) { hover = -1; spot = null; }
+          if (e.pointerType !== "touch" && hover >= 0) { hover = -1; spot = null; }
         });
 
         // The wheel (and trackpad pinch, which arrives as ctrl + wheel) zooms the map. Scrolling down while
         // fully zoomed out is left to the page, so the map never traps someone scrolling past it.
         canvas.addEventListener("wheel", e => {
-          if (!onMap()) return;
           const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
           if (dy > 0 && mapK <= 1.001 && !e.ctrlKey) return;
           e.preventDefault();
@@ -3505,7 +3102,6 @@
         }, { passive: false });
 
         canvas.addEventListener("dblclick", e => {
-          if (!onMap()) return;
           const [mx, my] = local(e);
           zoomAt(mx, my, e.shiftKey ? mapK / 2 : mapK * 2, 350);
         });
@@ -3517,20 +3113,17 @@
         if (!visible || !projection) return;
         step(now);
         draw(now);
-        last = now;
-        if (!still || tween || dragging || flatTween || mapAnim) raf = requestAnimationFrame(frame);
+        if (!still || mapAnim) raf = requestAnimationFrame(frame);
       }
       function kick() {
-        if (!raf && visible && projection) { last = performance.now(); raf = requestAnimationFrame(frame); }
+        if (!raf && visible && projection) raf = requestAnimationFrame(frame);
       }
-
-      replayEl.addEventListener("click", () => { if (projection) restart(); });
 
       return {
         setVisible(on) {
           visible = on;
           if (!on) return;
-          ready ||= init().catch(() => { status.textContent = "Couldn't load the globe."; });
+          ready ||= init().catch(() => { status.textContent = "Couldn't load the map."; });
           kick();
         },
       };
@@ -3639,7 +3232,7 @@
 
     let DIPPER = projectedSky();
     const SEGMENTS = [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [5, 6]];   // bowl + handle
-    const TAB_COLORS = { "tab-building": "var(--violet)", "tab-writing": "var(--rose)", "tab-capturing": "var(--emerald)", "tab-wandering": "var(--cyan)" };
+    const TAB_COLORS = { "tab-building": "var(--violet)", "tab-writing": "var(--rose)", "tab-capturing": "var(--emerald)", "tab-wandering": "var(--gold)" };
     const socials = [...document.querySelectorAll(".socials a")];
     const skyLines = nav.querySelector(".sky-lines");
     const starItems = [...nav.querySelectorAll("li")];
