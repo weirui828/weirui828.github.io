@@ -109,8 +109,8 @@
     }
     .nebula i[data-s="tab-wandering"] {
       background:
-        radial-gradient(64vw 50vh at 22% 16%, rgba(245, 158, 11, .22), transparent 70%),
-        radial-gradient(52vw 44vh at 82% 30%, rgba(251, 191, 36, .13), transparent 72%);
+        radial-gradient(60vw 48vh at 22% 16%, rgba(252, 211, 77, .13), transparent 68%),
+        radial-gradient(52vw 44vh at 82% 32%, rgba(99, 102, 241, .11), transparent 72%);
     }
     .nebula[data-sector="tab-building"] i[data-s="tab-building"],
     .nebula[data-sector="tab-writing"] i[data-s="tab-writing"],
@@ -1088,9 +1088,42 @@
     .globe-wrap {
       position: relative;
       width: 100%;
-      aspect-ratio: 2 / 1;
+      aspect-ratio: 16 / 10;
     }
-    #wandering .section-head { justify-content: flex-start; }
+    @media (min-width: 1120px) {
+      .globe-wrap { width: calc(100% + min(140px, 9vw)); }
+    }
+    @media (max-width: 600px) {
+      .globe-wrap { aspect-ratio: 4 / 3; }
+    }
+    #wandering .section-head {
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+    }
+    .map-regions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .map-regions button {
+      appearance: none;
+      border: 0;
+      background: none;
+      padding: 2px 0;
+      border-bottom: 1px solid transparent;
+      color: var(--faint);
+      font: 500 0.8125rem/1.4 "Space Grotesk", sans-serif;
+      cursor: pointer;
+      transition: color .2s ease, border-color .2s ease;
+    }
+    .map-regions button:hover { color: var(--muted); }
+    .map-regions button[aria-pressed="true"] {
+      color: var(--text);
+      border-bottom-color: rgba(252, 211, 77, .65);
+    }
+    .map-regions button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 2px; }
     #globe {
       width: 100%;
       height: 100%;
@@ -1845,6 +1878,13 @@
     <section id="wandering" role="tabpanel" aria-labelledby="tab-wandering" hidden>
       <div class="section-head">
         <p class="journey-sub" id="journey-sub"></p>
+        <div class="map-regions" id="map-regions" role="group" aria-label="Jump to region">
+          <button type="button" data-region="world" aria-pressed="true">World</button>
+          <button type="button" data-region="us" aria-pressed="false">US</button>
+          <button type="button" data-region="china" aria-pressed="false">China</button>
+          <button type="button" data-region="europe" aria-pressed="false">Europe</button>
+          <button type="button" data-region="australia" aria-pressed="false">Australia</button>
+        </div>
       </div>
       <div class="globe-wrap">
         <canvas id="globe" role="img" aria-label="A world map of places I've visited."></canvas>
@@ -2783,15 +2823,15 @@
         d3.geoPath(eq, octx)(land);
         octx.fill();
         const px = octx.getImageData(0, 0, RW, RH).data;
-        for (let lat = -58; lat <= 80; lat += 1.6) {
-          const step = 1.6 / Math.cos(lat * Math.PI / 180);
+        for (let lat = -56; lat <= 76; lat += 1.5) {
+          const step = 1.5 / Math.cos(lat * Math.PI / 180);
           for (let lon = -180; lon < 180; lon += step) {
             const [x, y] = eq([lon, lat]);
             if (px[(Math.floor(y) * RW + Math.floor(x)) * 4 + 3] > 128) dots.push([lon, lat]);
           }
         }
 
-        projection = d3.geoEquirectangular().rotate(FLAT_ROT).precision(0.3);
+        projection = d3.geoNaturalEarth1().rotate(FLAT_ROT).precision(0.3);
         path = d3.geoPath(projection, ctx);
         new ResizeObserver(resize).observe(canvas);
         resize();
@@ -2816,12 +2856,23 @@
       const lerp = (a, b, t) => a + (b - a) * t;
 
       // ----- flat-map zoom & pan -----
+      const REGIONS = {
+        world:     { k: 1 },
+        us:        { coord: [-98, 38], k: 3.4 },
+        china:     { coord: [113, 27], k: 4.4 },
+        europe:    { coord: [14, 40],  k: 5.0 },
+        australia: { coord: [150.5, -34], k: 8.0 },
+      };
+      const regionBtns = [...document.querySelectorAll("#map-regions button")];
+      function setActiveRegion(key) {
+        regionBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.region === key)));
+      }
       // Where the map's centre sits on screen at zoom k (before panning)
       const mapOrigin = k => [W / 2, H / 2 + FLAT_MID * flatScale() * k];
       function clampPan(k, p) {
         const s = flatScale() * k;
-        const mx = Math.max(0, (2 * Math.PI * s - W) / 2);
-        const my = Math.max(0, (138 * Math.PI / 180 * s - H) / 2 + 24);
+        const mx = Math.max(0, (5.47 * s - W) / 2);
+        const my = Math.max(0, (2.35 * s - H) / 2 + 24);
         return [Math.max(-mx, Math.min(mx, p[0])), Math.max(-my, Math.min(my, p[1]))];
       }
       // Zoom to k2, keeping the map point under (mx, my) fixed on screen
@@ -2834,9 +2885,31 @@
         if (dur && !still) mapAnim = { k0: mapK, k1: k2, p0: [...pan], p1: p2, start: performance.now(), dur };
         else { mapK = k2; pan = p2; mapAnim = null; }
         if (k2 > 1.05) spot = null;
+        setActiveRegion(k2 <= 1.05 ? "world" : "");
         updateTouch();
         kick();
       }
+      function zoomToRegion(key) {
+        const r = REGIONS[key];
+        if (!r || !projection) return;
+        setActiveRegion(key);
+        if (r.k === 1) {
+          zoomAt(W / 2, H / 2, 1, 550);
+          setActiveRegion("world");
+          return;
+        }
+        const s2 = flatScale() * r.k;
+        const o2 = mapOrigin(r.k);
+        // Project target coord at scale s2 centred at o2 to compute exact pan offset to screen center
+        const pt = d3.geoNaturalEarth1().rotate(FLAT_ROT).scale(s2).translate(o2)(r.coord);
+        const p2 = clampPan(r.k, [W / 2 - pt[0], H / 2 - pt[1]]);
+        spot = null;
+        if (!still) mapAnim = { k0: mapK, k1: r.k, p0: [...pan], p1: p2, start: performance.now(), dur: 650 };
+        else { mapK = r.k; pan = p2; mapAnim = null; }
+        updateTouch();
+        kick();
+      }
+      regionBtns.forEach(b => b.addEventListener("click", () => zoomToRegion(b.dataset.region)));
       // One finger scrolls the page until the map is zoomed in; then it pans the map
       function updateTouch() {
         canvas.style.touchAction = (mapK > 1.01 || (mapAnim && mapAnim.k1 > 1.01)) ? "none" : "pan-y";
@@ -2868,9 +2941,9 @@
         if (hover < 0 && pinned < 0 && mapK < 1.05 && !still && (!spot || now - spot.start > SPOT_MS)) nextSpot(now);
       }
 
-      // Flat-map scale and vertical offset: fit the width, centre on the dotted latitudes (−58° to 80°)
-      const flatScale = () => Math.min(W * 0.48 / Math.PI, H * 0.95 / (138 * Math.PI / 180));
-      const FLAT_MID = 11 * Math.PI / 180;
+      // Natural Earth scale & offset: fill width and crop empty polar bands (−56° to 76°)
+      const flatScale = () => Math.min(W / 5.15, H / 2.02);
+      const FLAT_MID = 0.14;
 
       function draw(now) {
         const s = flatScale() * mapK;
@@ -2879,15 +2952,6 @@
           .scale(s)
           .translate([o[0] + pan[0], o[1] + pan[1]]);
         ctx.clearRect(0, 0, W, H);
-
-        // Dark ocean
-        const [cx, cy] = projection.translate();
-        const or = s * Math.PI;
-        const ocean = ctx.createRadialGradient(cx - or * 0.35, cy - or * 0.35, or * 0.1, cx, cy, or);
-        ocean.addColorStop(0, "#141a3d");
-        ocean.addColorStop(1, "#070a1c");
-        ctx.fillStyle = ocean;
-        ctx.beginPath(); path({ type: "Sphere" }); ctx.fill();
 
         // Faint filled land underneath, so close-up views still show the coastline
         ctx.fillStyle = `rgba(154, 166, 255, ${0.07 + 0.07 * Math.min(1, (mapK - 1) / 3)})`;
